@@ -1,0 +1,16 @@
+{
+  "camera_index": 0,
+  "detection_threshold": 0.50,
+  "confirmation_frames": 3,
+  "alert_cooldown_seconds": 30.0,
+  "frame_interval_seconds": 0.5,
+  "serial_port": "AUTO",
+  "serial_baud": 9600,
+  "simulation_mode": false,
+  "buzzer_duration_seconds": 5,
+  "sms_cooldown_seconds": 60,
+  "model_path": "models/elephant_detection.keras",
+  "model_config_path": "models/model_config.json",
+  "class_mapping_path": "models/class_mapping.json",
+  "log_dir": "logs"
+}

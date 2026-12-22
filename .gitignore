@@ -1,0 +1,49 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local configuration
+.env
+.env.local
+*.key
+*.pem
+
+# Raw datasets & large review artifacts (do not redistribute raw Open Images V7)
+dataset/
+dataset_review/
+*.zip
+*.tar.gz
+
+# Large trained model binaries (distributed via GitHub Releases / checksums)
+models/*.keras
+models/*.h5
+models/*.pkl
+models/*.joblib
+!models/model_config.json
+!models/class_mapping.json
+!models/checksums.sha256
+
+# Logs & runtime outputs
+logs/
+*.log
+events/
+captures/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

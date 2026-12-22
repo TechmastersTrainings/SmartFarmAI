@@ -1,0 +1,15 @@
+{
+  "total_images": 1251,
+  "invalid_files": [],
+  "exact_or_near_duplicate_pairs": 0,
+  "contact_sheets_created": 10,
+  "split_counts": {
+    "test_elephant": 98,
+    "test_non_elephant": 90,
+    "train_elephant": 455,
+    "train_non_elephant": 420,
+    "val_elephant": 97,
+    "val_non_elephant": 91
+  },
+  "random_seed": 42
+}
