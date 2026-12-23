@@ -1,5 +1,6 @@
 # Virtual environments
 .venv/
+.arduino_user/
 venv/
 env/
 ENV/
@@ -21,6 +22,7 @@ __pycache__/
 
 # Raw datasets & large review artifacts (do not redistribute raw Open Images V7)
 dataset/
+dataset_v2/
 dataset_review/
 *.zip
 *.tar.gz

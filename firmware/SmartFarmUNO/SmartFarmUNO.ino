@@ -1,61 +1,60 @@
 /*
- * SmartFarmUNO.ino
+ * SmartFarmUNO.ino (v1.1.0)
  * Integrated IoT and ML-Driven Smart Farm Monitoring & Wildlife Intrusion Detection System
  * Target Board: Arduino UNO R3 (ATmega328P)
  * Serial Baud: 9600
  *
- * IMPORTANT HARDWARE SAFETY NOTES:
+ * SAFETY & DESIGN NOTES:
  * - Both 5V relay modules are ACTIVE LOW (LOW = ON, HIGH = OFF).
- * - Relay outputs are initialized HIGH (OFF) before pinMode OUTPUT to prevent startup glitches.
- * - Keep external 5V/12V load power OFF during USB firmware upload.
- * - Do NOT enable ENABLE_GSM_MODEM until exact GSM model (SIM800L vs SIM900),
- *   voltage/current supply (up to 2A peak), and dedicated SoftwareSerial pins are verified.
+ * - Relay pins are initialized HIGH (OFF) before pinMode OUTPUT.
+ * - Pump defaults to DISARMED on every boot/reset; explicit ARM_PUMP required.
+ * - 10-second maximum pump runtime is enforced on every loop() iteration (independent of 2s sensor interval).
+ * - Raw soil readings >= 1021 are handled conservatively (labeled SATURATED/OPEN; never assumed definitively dry)
+ *   and prevent automatic pump activation until physical sensor diagnosis is completed.
+ * - GSM remains disabled (#define ENABLE_GSM_MODEM 0) pending physical module/power/wiring verification.
  */
 
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 #include <DHT.h>
 
-// Set to 1 ONLY after verifying GSM module model, power supply, and wiring on D7/D8.
+#define FIRMWARE_VERSION "1.1.0"
 #define ENABLE_GSM_MODEM 0
 
 #if ENABLE_GSM_MODEM
 #include <SoftwareSerial.h>
 #define PIN_GSM_RX 7
 #define PIN_GSM_TX 8
-// Placeholder only - configure before field deployment, never commit real numbers.
 #define FARMER_PHONE_NUMBER "+910000000000"
 SoftwareSerial gsmSerial(PIN_GSM_RX, PIN_GSM_TX);
 #endif
 
 // ==================== PIN ASSIGNMENTS (PRESERVED) ====================
-#define PIN_DHT11       2     // D2: DHT11 temperature & humidity
-#define PIN_LDR_DIGITAL 3     // D3: Digital LDR module output
-#define PIN_PUMP_RELAY  5     // D5: Pump relay (Active LOW)
-#define PIN_BUZZER_RELAY 6    // D6: Buzzer relay (Active LOW)
-#define PIN_SOIL_ANALOG A0    // A0: YL-69 soil moisture analog output
-// I2C LCD uses A4 (SDA) and A5 (SCL) at address 0x27
+#define PIN_DHT11        2
+#define PIN_LDR_DIGITAL  3
+#define PIN_PUMP_RELAY   5
+#define PIN_BUZZER_RELAY 6
+#define PIN_SOIL_ANALOG  A0
+// I2C LCD on A4 (SDA), A5 (SCL) at 0x27
 
-// ==================== RELAY POLARITY ====================
 #define RELAY_ON  LOW
 #define RELAY_OFF HIGH
 
-// ==================== IRRIGATION CALIBRATION & SAFETY ====================
+// ==================== CALIBRATION & SAFETY CONSTANTS ====================
 const int SOIL_DRY_REF         = 1020;
 const int SOIL_WET_REF         = 376;
-const int SOIL_PUMP_ON_THRESH  = 750;   // Raw >= 750 -> Pump ON
-const int SOIL_PUMP_OFF_THRESH = 500;   // Raw <= 500 -> Pump OFF
-const int SOIL_FAULT_HIGH      = 1021;  // >= 1021 indicates open/disconnected probe
-const int SOIL_FAULT_LOW       = 5;     // <= 5 indicates shorted probe
-const unsigned long MAX_PUMP_RUNTIME_MS = 10000UL; // 10s safety limit
+const int SOIL_PUMP_ON_THRESH  = 750;
+const int SOIL_PUMP_OFF_THRESH = 500;
+const int SOIL_SAT_HIGH        = 1021;
+const int SOIL_SAT_LOW         = 5;
+const unsigned long MAX_PUMP_RUNTIME_MS = 10000UL;
+const unsigned long SENSOR_INTERVAL_MS  = 2000UL;
+const unsigned long LCD_INTERVAL_MS     = 2000UL;
+const unsigned long ALERT_COOLDOWN_MS   = 15000UL;
+const unsigned long SMS_COOLDOWN_MS     = 60000UL;
+const int MAX_BUZZER_DURATION_SEC       = 30;
+const int MAX_SERIAL_CMD_LEN            = 64;
 
-// ==================== TIMING CONSTANTS ====================
-const unsigned long SENSOR_INTERVAL_MS = 2000UL;
-const unsigned long LCD_INTERVAL_MS    = 2000UL;
-const unsigned long SMS_COOLDOWN_MS    = 60000UL;
-const int MAX_BUZZER_DURATION_SEC      = 30;
-
-// ==================== OBJECTS & STATE ====================
 #define DHTTYPE DHT11
 DHT dht(PIN_DHT11, DHTTYPE);
 LiquidCrystal_I2C lcd(0x27, 16, 2);
@@ -63,27 +62,35 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);
 float lastTempC = 0.0;
 float lastHumidity = 0.0;
 bool dhtValid = false;
-int lastSoilRaw = 500;
-int lastLdrDigital = 0;
-bool soilFault = false;
 
-bool pumpRequested = false;
-bool pumpActive = false;
+int lastSoilRaw = 500;
+int soilMinRaw = 1023;
+int soilMaxRaw = 0;
+bool soilAmbiguous = false;
+int lastLdrDigital = 0;
+
+bool pumpArmed = false;      // Explicit arming required; safe DISARMED default on reset
+bool pumpRequested = false;  // Desired state from hysteresis
+bool pumpActive = false;     // Actual relay output state
 bool pumpLockout = false;
 unsigned long pumpStartMs = 0;
 
 bool buzzerActive = false;
 unsigned long buzzerOffMs = 0;
+unsigned long lastAlertTriggerMs = 0;
+bool hasAlertedOnce = false;
 
 unsigned long lastSensorMs = 0;
 unsigned long lastLcdMs = 0;
 unsigned long lastSmsMs = 0;
 
-String serialBuffer = "";
+char serialBuf[MAX_SERIAL_CMD_LEN + 1];
+uint8_t serialBufIdx = 0;
+bool serialOverflow = false;
 
-// ==================== HELPER FUNCTIONS ====================
-void setPumpRelay(bool on) {
-  if (on && !pumpLockout && !soilFault) {
+// ==================== ACTUATOR HELPERS ====================
+void applyPumpRelay(bool on) {
+  if (on && pumpArmed && !pumpLockout && !soilAmbiguous) {
     if (!pumpActive) {
       pumpStartMs = millis();
     }
@@ -95,7 +102,7 @@ void setPumpRelay(bool on) {
   }
 }
 
-void setBuzzerRelay(bool on, unsigned long durationMs = 5000UL) {
+void setBuzzerRelay(bool on, unsigned long durationMs) {
   if (on) {
     buzzerActive = true;
     buzzerOffMs = millis() + durationMs;
@@ -106,6 +113,14 @@ void setBuzzerRelay(bool on, unsigned long durationMs = 5000UL) {
   }
 }
 
+int computeSoilPercent(int raw) {
+  long pct = (long)(SOIL_DRY_REF - raw) * 100L / (long)(SOIL_DRY_REF - SOIL_WET_REF);
+  if (pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+  return (int)pct;
+}
+
+// ==================== SENSOR & IRRIGATION ====================
 void readSensors() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
@@ -118,33 +133,33 @@ void readSensors() {
   }
 
   lastSoilRaw = analogRead(PIN_SOIL_ANALOG);
-  lastLdrDigital = digitalRead(PIN_LDR_DIGITAL);
+  if (lastSoilRaw < soilMinRaw) soilMinRaw = lastSoilRaw;
+  if (lastSoilRaw > soilMaxRaw) soilMaxRaw = lastSoilRaw;
 
-  // Sensor fault check (e.g. disconnected probe reading ~1022-1023)
-  soilFault = (lastSoilRaw >= SOIL_FAULT_HIGH || lastSoilRaw <= SOIL_FAULT_LOW);
+  lastLdrDigital = digitalRead(PIN_LDR_DIGITAL);
+  soilAmbiguous = (lastSoilRaw >= SOIL_SAT_HIGH || lastSoilRaw <= SOIL_SAT_LOW);
 }
 
-void updateIrrigationControl() {
-  if (pumpLockout || soilFault) {
+void updateIrrigationLogic() {
+  if (!pumpArmed || pumpLockout || soilAmbiguous) {
     pumpRequested = false;
-    setPumpRelay(false);
+    applyPumpRelay(false);
     return;
   }
 
-  // Hysteresis control preserving intermediate state (501..749)
   if (lastSoilRaw >= SOIL_PUMP_ON_THRESH) {
     pumpRequested = true;
   } else if (lastSoilRaw <= SOIL_PUMP_OFF_THRESH) {
     pumpRequested = false;
   }
+  applyPumpRelay(pumpRequested);
+}
 
-  setPumpRelay(pumpRequested);
-
-  // Enforce 10-second maximum continuous runtime
-  if (pumpActive && (millis() - pumpStartMs >= MAX_PUMP_RUNTIME_MS)) {
+void enforcePumpTimeout() {
+  if (pumpActive && (unsigned long)(millis() - pumpStartMs) >= MAX_PUMP_RUNTIME_MS) {
     pumpLockout = true;
     pumpRequested = false;
-    setPumpRelay(false);
+    applyPumpRelay(false);
     Serial.println(F("EVENT:PUMP_LOCKOUT_TRIGGERED"));
   }
 }
@@ -161,19 +176,21 @@ void updateLcdDisplay() {
     lcd.print((int)lastHumidity);
     lcd.print(F("%"));
   } else {
-    lcd.print(F("DHT11: FAULT"));
+    lcd.print(F("DHT11: NO DATA"));
   }
 
   lcd.setCursor(0, 1);
   lcd.print(F("S:"));
   lcd.print(lastSoilRaw);
-  lcd.print(F(" P:"));
+  lcd.print(F(" "));
   if (pumpLockout) {
-    lcd.print(F("LCK"));
-  } else if (soilFault) {
-    lcd.print(F("FLT"));
+    lcd.print(F("P:LCK"));
+  } else if (!pumpArmed) {
+    lcd.print(F("P:DIS"));
+  } else if (soilAmbiguous) {
+    lcd.print(F("P:CHK"));
   } else {
-    lcd.print(pumpActive ? F("ON") : F("OFF"));
+    lcd.print(pumpActive ? F("P:ON") : F("P:OFF"));
   }
 }
 
@@ -186,11 +203,13 @@ void sendStatusLine() {
   Serial.print(lastSoilRaw);
   Serial.print(F(",LDR="));
   Serial.print(lastLdrDigital);
+  Serial.print(F(",ARMED="));
+  Serial.print(pumpArmed ? 1 : 0);
   Serial.print(F(",PUMP="));
   if (pumpLockout) {
     Serial.print(F("LOCKOUT"));
-  } else if (soilFault) {
-    Serial.print(F("FAULT"));
+  } else if (soilAmbiguous) {
+    Serial.print(F("CHECK_SENSOR"));
   } else {
     Serial.print(pumpActive ? F("ON") : F("OFF"));
   }
@@ -200,12 +219,40 @@ void sendStatusLine() {
   Serial.println(buzzerActive ? F("ACTIVE") : F("IDLE"));
 }
 
+void sendSensorsLine() {
+  Serial.print(F("SENSORS:T="));
+  Serial.print(dhtValid ? String(lastTempC, 1) : F("ERR"));
+  Serial.print(F(",H="));
+  Serial.print(dhtValid ? String(lastHumidity, 1) : F("ERR"));
+  Serial.print(F(",SOIL="));
+  Serial.print(lastSoilRaw);
+  Serial.print(F(",SOIL_PCT="));
+  Serial.print(computeSoilPercent(lastSoilRaw));
+  Serial.print(F(",LDR="));
+  Serial.println(lastLdrDigital);
+}
+
+void sendSoilDiagLine() {
+  Serial.print(F("DIAG_SOIL:RAW="));
+  Serial.print(lastSoilRaw);
+  Serial.print(F(",PCT="));
+  Serial.print(computeSoilPercent(lastSoilRaw));
+  Serial.print(F(",MIN="));
+  Serial.print(soilMinRaw);
+  Serial.print(F(",MAX="));
+  Serial.print(soilMaxRaw);
+  Serial.print(F(",SAT="));
+  Serial.print(soilAmbiguous ? 1 : 0);
+  Serial.print(F(",ARMED="));
+  Serial.print(pumpArmed ? 1 : 0);
+  Serial.print(F(",LOCKOUT="));
+  Serial.println(pumpLockout ? 1 : 0);
+}
+
 #if ENABLE_GSM_MODEM
 void gsmSendSms(const String& message) {
   unsigned long now = millis();
-  if (now - lastSmsMs < SMS_COOLDOWN_MS) {
-    return;
-  }
+  if (now - lastSmsMs < SMS_COOLDOWN_MS) return;
   lastSmsMs = now;
   gsmSerial.println(F("AT+CMGF=1"));
   delay(200);
@@ -215,59 +262,67 @@ void gsmSendSms(const String& message) {
   delay(200);
   gsmSerial.print(message);
   delay(100);
-  gsmSerial.write(26); // Ctrl+Z
-}
-
-void pollGsmCommands() {
-  static String gsmLine = "";
-  while (gsmSerial.available()) {
-    char c = (char)gsmSerial.read();
-    if (c == '\n') {
-      gsmLine.trim();
-      if (gsmLine == "1") {
-        String msg = "SmartFarm T:" + String(lastTempC, 1) + "C H:" + String(lastHumidity, 1) +
-                     "% Soil:" + String(lastSoilRaw) + " LDR:" + String(lastLdrDigital);
-        gsmSendSms(msg);
-      }
-      gsmLine = "";
-    } else if (c != '\r' && gsmLine.length() < 64) {
-      gsmLine += c;
-    }
-  }
+  gsmSerial.write(26);
 }
 #endif
 
-void handleSerialCommand(String cmd) {
+void handleSerialCommand(const char* rawCmd) {
+  String cmd = String(rawCmd);
   cmd.trim();
   if (cmd.length() == 0) return;
 
   if (cmd == F("PING")) {
     Serial.println(F("ACK:PONG"));
+  } else if (cmd == F("VERSION")) {
+    Serial.print(F("VERSION:SmartFarmUNO:"));
+    Serial.println(F(FIRMWARE_VERSION));
   } else if (cmd == F("STATUS")) {
     sendStatusLine();
-  } else if (cmd.startsWith(F("ALERT:ELEPHANT:"))) {
-    int durSec = cmd.substring(15).toInt();
+  } else if (cmd == F("GET_SENSORS")) {
+    sendSensorsLine();
+  } else if (cmd == F("DIAG_SOIL")) {
+    sendSoilDiagLine();
+  } else if (cmd == F("ARM_PUMP")) {
+    pumpArmed = true;
+    Serial.println(F("ACK:PUMP_ARMED"));
+  } else if (cmd == F("DISARM_PUMP")) {
+    pumpArmed = false;
+    pumpRequested = false;
+    applyPumpRelay(false);
+    Serial.println(F("ACK:PUMP_DISARMED"));
+  } else if (cmd == F("STOP_PUMP")) {
+    pumpArmed = false;
+    pumpRequested = false;
+    applyPumpRelay(false);
+    Serial.println(F("ACK:PUMP_STOPPED"));
+  } else if (cmd == F("RESET_PUMP_LOCKOUT") || cmd == F("RESET")) {
+    pumpLockout = false;
+    pumpRequested = false;
+    applyPumpRelay(false);
+    Serial.println(F("ACK:LOCKOUT_CLEARED"));
+  } else if (cmd.startsWith(F("ELEPHANT_ALERT:")) || cmd.startsWith(F("ALERT:ELEPHANT:"))) {
+    int colonIdx = cmd.lastIndexOf(':');
+    int durSec = cmd.substring(colonIdx + 1).toInt();
     if (durSec < 1 || durSec > MAX_BUZZER_DURATION_SEC) {
       Serial.println(F("ERR:BAD_ALERT_DURATION"));
       return;
     }
+    unsigned long now = millis();
+    if (hasAlertedOnce && (unsigned long)(now - lastAlertTriggerMs) < ALERT_COOLDOWN_MS && !buzzerActive) {
+      Serial.println(F("ACK:ALERT_COOLDOWN"));
+      return;
+    }
+    hasAlertedOnce = true;
+    lastAlertTriggerMs = now;
     setBuzzerRelay(true, (unsigned long)durSec * 1000UL);
     Serial.print(F("ACK:ALERT_ON:"));
     Serial.println(durSec);
-#if ENABLE_GSM_MODEM
-    gsmSendSms("ALERT: Elephant detected near farm!");
-#endif
   } else if (cmd == F("CLEAR_ALERT")) {
-    setBuzzerRelay(false);
+    setBuzzerRelay(false, 0);
     Serial.println(F("ACK:ALERT_CLEARED"));
-  } else if (cmd == F("RESET_PUMP_LOCKOUT") || cmd == F("RESET")) {
-    pumpLockout = false;
-    pumpRequested = false;
-    setPumpRelay(false);
-    Serial.println(F("ACK:LOCKOUT_CLEARED"));
   } else if (cmd == F("SIM_SMS_1")) {
     Serial.print(F("ACK:SMS_1:"));
-    sendStatusLine();
+    sendSensorsLine();
   } else {
     Serial.print(F("ERR:UNKNOWN_CMD:"));
     Serial.println(cmd);
@@ -278,19 +333,26 @@ void pollUsbSerial() {
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
     if (c == '\n') {
-      handleSerialCommand(serialBuffer);
-      serialBuffer = "";
+      if (serialOverflow) {
+        serialOverflow = false;
+        serialBufIdx = 0;
+        Serial.println(F("ERR:CMD_TOO_LONG"));
+      } else {
+        serialBuf[serialBufIdx] = '\0';
+        handleSerialCommand(serialBuf);
+        serialBufIdx = 0;
+      }
     } else if (c != '\r') {
-      if (serialBuffer.length() < 64) {
-        serialBuffer += c;
+      if (serialBufIdx < MAX_SERIAL_CMD_LEN) {
+        serialBuf[serialBufIdx++] = c;
+      } else {
+        serialOverflow = true;
       }
     }
   }
 }
 
-// ==================== ARDUINO SETUP & LOOP ====================
 void setup() {
-  // Fail-safe: force both active-LOW relays OFF before configuring OUTPUT mode
   digitalWrite(PIN_PUMP_RELAY, RELAY_OFF);
   digitalWrite(PIN_BUZZER_RELAY, RELAY_OFF);
   pinMode(PIN_PUMP_RELAY, OUTPUT);
@@ -305,7 +367,7 @@ void setup() {
   lcd.init();
   lcd.backlight();
   lcd.setCursor(0, 0);
-  lcd.print(F("SmartFarmAI Init"));
+  lcd.print(F("SmartFarmAI v1.1"));
 
 #if ENABLE_GSM_MODEM
   gsmSerial.begin(9600);
@@ -319,26 +381,20 @@ void loop() {
   unsigned long now = millis();
 
   pollUsbSerial();
+  enforcePumpTimeout();
 
-#if ENABLE_GSM_MODEM
-  pollGsmCommands();
-#endif
-
-  // Bounded buzzer timeout
   if (buzzerActive && (long)(now - buzzerOffMs) >= 0) {
-    setBuzzerRelay(false);
+    setBuzzerRelay(false, 0);
     Serial.println(F("EVENT:BUZZER_TIMEOUT_OFF"));
   }
 
-  // Periodic sensor acquisition & irrigation check
-  if (now - lastSensorMs >= SENSOR_INTERVAL_MS) {
+  if ((unsigned long)(now - lastSensorMs) >= SENSOR_INTERVAL_MS) {
     lastSensorMs = now;
     readSensors();
-    updateIrrigationControl();
+    updateIrrigationLogic();
   }
 
-  // Periodic LCD update
-  if (now - lastLcdMs >= LCD_INTERVAL_MS) {
+  if ((unsigned long)(now - lastLcdMs) >= LCD_INTERVAL_MS) {
     lastLcdMs = now;
     updateLcdDisplay();
   }

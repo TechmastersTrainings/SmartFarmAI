@@ -3,13 +3,13 @@
 | Area | Task | Status | Notes / Verification |
 |---|---|---|---|
 | **Environment** | `.venv` Python 3.12.4 & dependencies | Done | Verified; `requirements-runtime.txt` & `requirements-training.txt` separated |
-| **Dataset** | Integrity, dedup, contact sheets, split | Done | 1,251 valid 256×256 RGB; 0 duplicates; 10 contact sheets; 70/15/15 split |
-| **Dataset** | Human review of CLIP-flagged images | Pending (Human) | Contact sheets in `dataset_review/contact_sheets/` |
-| **ML Training** | Custom 3-block CNN + evaluation | Done | 62.77% test acc, 75.53% val acc; `models/elephant_detection.keras` saved |
-| **ML Training** | SVM, KNN, Logistic Regression baselines | Done | SVM 57.98%, KNN 54.79%, LR 55.85% (`reports/baseline_comparison.json`) |
-| **Python App** | Detection, camera, serial, config, logging | Done | `src/main.py` verified via `pytest` and `--image` CLI |
-| **Firmware** | `SmartFarmUNO.ino` complete firmware | Done (Written) | Arduino IDE compile/upload pending (`arduino-cli` not installed) |
-| **Tests** | Software test suite (`pytest -v`) | Passed (7/7) | Config, dataset split, serial sim, cooldown, camera backends, model load |
-| **Windows** | `setup_windows.bat`, `run_windows.bat`, guide | Done (Created) | Execution on target Windows PC pending |
-| **Hardware** | YL-69 `~1022` fix, LCD `0x27`, GSM, relay loads | Pending (Hardware) | External adapter OFF; relay `COM` wires isolated |
-| **GitHub** | Push `main` & release `elephant_detection.keras` | In Progress | Remote `TechmastersTrainings/SmartFarmAI.git` |
+| **Dataset V1** | Original dataset & V1 baseline reports | Preserved | `dataset/` untouched; V1 metrics archived in `reports/v1_baseline/` |
+| **Dataset V2** | GT + CLIP cleaning, dedup, 70/15/15 split | Done | 650 elephant + 601 non-elephant = 1,251; 0 duplicates; 0 cross-split leakage |
+| **Dataset V2** | Optional visual review of borderline 25 | Pending (Human) | `dataset_review/v2_contact_sheets/elephant_borderline_25.jpg` |
+| **ML Training V2** | Custom 3-block CNN + ROC/PR + calibration | Done | 72.34% test acc (+9.57 pp vs V1), 79.26% val acc, 0.8141 ROC AUC |
+| **ML Training V2** | SVM, KNN, Logistic Regression baselines | Done | SVM 70.74%, KNN 59.04%, LR 63.30% (`reports/baseline_comparison.json`) |
+| **Python App** | Checksum, validation, serial handshake | Done | `detector.py`, `serial_protocol.py` hardened |
+| **Firmware** | `SmartFarmUNO.ino` + `I2CScanner` + `LCDTest` | Compiled (0 errors) | `arduino-cli 1.6.1` (`44%` Flash, `28%` SRAM); upload pending |
+| **Tests** | Expanded regression suite (`pytest -v`) | Passed (10/10) | Verified on macOS; Windows `.bat` execution pending |
+| **Hardware** | YL-69 `~1022` fix, LCD `0x27`, GSM, relay loads | Pending (Hardware) | External adapter OFF; relay `COM` wires isolated; GSM disabled (`0`) |
+| **GitHub** | Push `main` & publish Release `v1.1.0` | In Progress | `v1.0.0` preserved |

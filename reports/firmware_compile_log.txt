@@ -1,0 +1,99 @@
+=== SmartFarmUNO.ino ===
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::begin(uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:66:39: warning: unused parameter 'cols' [-Wunused-parameter]
+ void LiquidCrystal_I2C::begin(uint8_t cols, uint8_t lines, uint8_t dotsize) {
+                                       ^~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::setDelay(int, int)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:307:39: warning: unused parameter 'cmdDelay' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setDelay (int cmdDelay,int charDelay) {}
+                                       ^~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:307:52: warning: unused parameter 'charDelay' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setDelay (int cmdDelay,int charDelay) {}
+                                                    ^~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'uint8_t LiquidCrystal_I2C::init_bargraph(uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:310:50: warning: unused parameter 'graphtype' [-Wunused-parameter]
+ uint8_t LiquidCrystal_I2C::init_bargraph(uint8_t graphtype){return 0;}
+                                                  ^~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t, uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:55: warning: unused parameter 'row' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                       ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:68: warning: unused parameter 'column' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                    ^~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:84: warning: unused parameter 'len' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                                    ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:98: warning: unused parameter 'pixel_col_end' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                                                  ^~~~~~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::draw_vertical_graph(uint8_t, uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:53: warning: unused parameter 'row' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                     ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:66: warning: unused parameter 'column' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                  ^~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:82: warning: unused parameter 'len' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                                  ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:96: warning: unused parameter 'pixel_row_end' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                                                ^~~~~~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::setContrast(uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:313:45: warning: unused parameter 'new_val' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setContrast(uint8_t new_val){}
+                                             ^~~~~~~
+Sketch uses 14474 bytes (44%) of program storage space. Maximum is 32256 bytes.
+Global variables use 576 bytes (28%) of dynamic memory, leaving 1472 bytes for local variables. Maximum is 2048 bytes.
+=== I2CScanner.ino ===
+Sketch uses 3834 bytes (11%) of program storage space. Maximum is 32256 bytes.
+Global variables use 404 bytes (19%) of dynamic memory, leaving 1644 bytes for local variables. Maximum is 2048 bytes.
+=== LCDTest.ino ===
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::begin(uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:66:39: warning: unused parameter 'cols' [-Wunused-parameter]
+ void LiquidCrystal_I2C::begin(uint8_t cols, uint8_t lines, uint8_t dotsize) {
+                                       ^~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::setDelay(int, int)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:307:39: warning: unused parameter 'cmdDelay' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setDelay (int cmdDelay,int charDelay) {}
+                                       ^~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:307:52: warning: unused parameter 'charDelay' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setDelay (int cmdDelay,int charDelay) {}
+                                                    ^~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'uint8_t LiquidCrystal_I2C::init_bargraph(uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:310:50: warning: unused parameter 'graphtype' [-Wunused-parameter]
+ uint8_t LiquidCrystal_I2C::init_bargraph(uint8_t graphtype){return 0;}
+                                                  ^~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t, uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:55: warning: unused parameter 'row' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                       ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:68: warning: unused parameter 'column' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                    ^~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:84: warning: unused parameter 'len' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                                    ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:311:98: warning: unused parameter 'pixel_col_end' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_horizontal_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_col_end){}
+                                                                                                  ^~~~~~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::draw_vertical_graph(uint8_t, uint8_t, uint8_t, uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:53: warning: unused parameter 'row' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                     ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:66: warning: unused parameter 'column' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                  ^~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:82: warning: unused parameter 'len' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                                  ^~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:312:96: warning: unused parameter 'pixel_row_end' [-Wunused-parameter]
+ void LiquidCrystal_I2C::draw_vertical_graph(uint8_t row, uint8_t column, uint8_t len,  uint8_t pixel_row_end){}
+                                                                                                ^~~~~~~~~~~~~
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp: In member function 'void LiquidCrystal_I2C::setContrast(uint8_t)':
+/Users/sachin/Projects/SmartFarmAI/.arduino_user/libraries/LiquidCrystal_I2C/LiquidCrystal_I2C.cpp:313:45: warning: unused parameter 'new_val' [-Wunused-parameter]
+ void LiquidCrystal_I2C::setContrast(uint8_t new_val){}
+                                             ^~~~~~~
+Sketch uses 3308 bytes (10%) of program storage space. Maximum is 32256 bytes.
+Global variables use 257 bytes (12%) of dynamic memory, leaving 1791 bytes for local variables. Maximum is 2048 bytes.

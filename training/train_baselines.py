@@ -17,8 +17,8 @@ from sklearn.svm import SVC
 
 SEED = 42
 FEATURE_SIZE = (64, 64)
-DATASET_DIR = Path("dataset")
-SPLIT_CSV = Path("reports/dataset_split.csv")
+DATASET_DIR = Path("dataset_v2")
+SPLIT_CSV = Path("reports/dataset_v2_split.csv")
 REPORTS_DIR = Path("reports")
 
 

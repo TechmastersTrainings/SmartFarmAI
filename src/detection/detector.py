@@ -1,5 +1,6 @@
-"""CNN wildlife classifier, consecutive-frame confirmation, and alert cooldown."""
+"""CNN wildlife classifier, checksum verification, consecutive-frame confirmation, and alert cooldown."""
 
+import hashlib
 import json
 import time
 from dataclasses import dataclass
@@ -18,6 +19,25 @@ class DetectionResult:
     consecutive_hits: int
     confirmed: bool
     alert_triggered: bool
+
+
+def verify_model_checksum(model_path: Path, checksum_file: Path) -> bool:
+    """Verify SHA-256 checksum of the Keras model file if checksums.sha256 exists."""
+    if not checksum_file.exists() or not model_path.exists():
+        return True
+    expected = None
+    for line in checksum_file.read_text().splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[1].endswith(model_path.name):
+            expected = parts[0].lower()
+            break
+    if not expected:
+        return True
+    h = hashlib.sha256()
+    with open(model_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest().lower() == expected
 
 
 class AlertStateTracker:
@@ -65,13 +85,21 @@ class ElephantDetector:
         model_path: str | Path = "models/elephant_detection.keras",
         model_config_path: str | Path = "models/model_config.json",
         class_mapping_path: str | Path = "models/class_mapping.json",
+        checksum_path: str | Path = "models/checksums.sha256",
         threshold: float | None = None,
+        verify_checksum: bool = True,
     ) -> None:
         self.model_path = Path(model_path)
         if not self.model_path.exists():
             raise FileNotFoundError(
                 f"Trained model not found at {self.model_path}. "
                 "Train the model or download it per docs/WINDOWS_SETUP.md."
+            )
+
+        if verify_checksum and not verify_model_checksum(self.model_path, Path(checksum_path)):
+            raise ValueError(
+                f"SHA-256 checksum mismatch for {self.model_path}. "
+                "Re-download the model from GitHub Releases."
             )
 
         cfg = {}
@@ -87,9 +115,14 @@ class ElephantDetector:
             self.class_mapping = json.loads(Path(class_mapping_path).read_text())
 
         self.model = tf.keras.models.load_model(self.model_path)
+        expected_shape = (None, self.input_height, self.input_width, 3)
+        if tuple(self.model.input_shape) != expected_shape:
+            raise ValueError(f"Model input_shape {self.model.input_shape} != expected {expected_shape}")
 
     def preprocess_bgr(self, frame_bgr: np.ndarray) -> np.ndarray:
         """Convert BGR frame to normalized RGB tensor matching training preprocessing."""
+        if frame_bgr is None or frame_bgr.ndim != 3 or frame_bgr.shape[2] != 3:
+            raise ValueError("Input frame must be a 3-channel BGR image")
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         resized = cv2.resize(rgb, (self.input_width, self.input_height), interpolation=cv2.INTER_LINEAR)
         arr = resized.astype(np.float32) * self.rescale_factor

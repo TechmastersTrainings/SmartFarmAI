@@ -23,3 +23,10 @@
 - **Human Dataset Review**: Inspect `dataset_review/contact_sheets/` and `dataset_review/review_report.csv`, replace non-real elephant images (statues/toys/cartoons), and retrain CNN.
 - **Physical Hardware**: Diagnose YL-69 `~1022` soil reading, verify I2C LCD `0x27`, verify GSM model/power/wiring before enabling `ENABLE_GSM_MODEM`, verify pump/buzzer/adapter ratings before reconnecting relay `COM` wires, compile & upload `SmartFarmUNO.ino` via Arduino IDE.
 - **Windows Deployment**: Run `scripts\setup_windows.bat`, download `elephant_detection.keras` from GitHub Releases, test Windows webcam & COM port.
+
+## Checkpoint v1.1.0 (2026-12-23)
+- **V1 Baseline Preserved**: All V1 reports archived in `reports/v1_baseline/` (`62.77%` test acc).
+- **Cleaned Dataset V2 (`dataset_v2/`)**: Built using Open Images V7 GT + CLIP (`650` elephant, `601` non-elephant, `1,251` total; removed `301` GT-contaminated negatives, `228` CLIP-flagged negatives, `776` non-real elephant candidates, `191` duplicates/corrupt). Split: `875` train / `188` val / `188` test (`seed=42`).
+- **CNN V2**: Exact Report Section 4.3.2 architecture with augmentation + `ReduceLROnPlateau` + val-calibrated threshold (`0.29`). Best Epoch 17/27 (`657.07s`): Train `79.31%`, Val `79.26%`, Test **`72.34%`**, Precision `73.00%`, Recall `74.49%`, F1 `73.74%`, ROC AUC `0.8141`, PR AUC `0.8240`, Latency `7.66 ms/img`, Size `338.62 MB`, SHA-256 `82538851edce7375185c6c7c82034e8c0358cfa947fffb1f3d9bb699e55ba523`.
+- **Firmware Compilation**: Installed `arduino-cli 1.6.1`, `arduino:avr@1.8.8`, and libraries into `.arduino_user/`; compiled `SmartFarmUNO.ino` (`14,474 B` Flash 44%, `576 B` SRAM 28%), `I2CScanner.ino`, and `LCDTest.ino` with 0 errors.
+- **Tests**: `10/10` pytest tests passed (`tests/test_smartfarm.py`).

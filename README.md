@@ -8,16 +8,17 @@ This repository implements the dual-subsystem architecture from the project repo
 
 ---
 
-## Measured Model Evaluation (Replacement Google Open Images V7 Dataset)
+## Measured Model Evaluation (V1 vs V2 Cleaned Dataset)
 
 Dataset: **1,251** images (`650` elephant, `601` non-elephant), `256×256` RGB JPEG, leakage-free `70/15/15` split (`875` train / `188` val / `188` test, `seed=42`).
 
 | Model | Train Acc | Val Acc | Test Acc | Test Precision | Test Recall | Test F1 |
 |---|---:|---:|---:|---:|---:|---:|
-| **Custom 3-Block CNN** (Best Epoch 9/17) | 70.86% | 75.53% | **62.77%** | 0.6400 | 0.6531 | **0.6465** |
-| **SVM (RBF, 64×64×3)** | 88.34% | 67.55% | 57.98% | 0.5979 | 0.5918 | 0.5949 |
-| **KNN (k=5, 64×64×3)** | 71.66% | 65.43% | 54.79% | 0.5461 | 0.7857 | 0.6444 |
-| **Logistic Regression (64×64×3)** | 100.00% | 55.85% | 55.85% | 0.5728 | 0.6020 | 0.5871 |
+| **Custom 3-Block CNN (V2)** (Best Epoch 17/27) | 79.31% | **79.26%** | **72.34%** | 0.7300 | 0.7449 | **0.7374** |
+| **Custom 3-Block CNN (V1 Baseline)** | 70.86% | 75.53% | 62.77% | 0.6400 | 0.6531 | 0.6465 |
+| **SVM (RBF, 64×64×3, V2)** | 91.66% | 71.81% | 70.74% | 0.7216 | 0.7143 | 0.7179 |
+| **KNN (k=5, 64×64×3, V2)** | 71.20% | 56.91% | 59.04% | 0.5714 | 0.8571 | 0.6857 |
+| **Logistic Regression (64×64×3, V2)** | 100.00% | 63.30% | 63.30% | 0.6465 | 0.6531 | 0.6497 |
 
 > [!NOTE]
 > These are the actual measured metrics on the replacement Open Images V7 dataset prior to human review of CLIP-flagged images (`dataset_review/contact_sheets/`). They are not the historical figures from the original report.

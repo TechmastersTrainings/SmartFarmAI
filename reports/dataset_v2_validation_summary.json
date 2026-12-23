@@ -1,0 +1,11 @@
+{
+  "total_images": 1251,
+  "elephant_count": 650,
+  "non_elephant_count": 601,
+  "train_count": 875,
+  "val_count": 188,
+  "test_count": 188,
+  "removed_gt_or_clip": 1305,
+  "skipped_duplicates_or_corrupt": 191,
+  "random_seed": 42
+}

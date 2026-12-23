@@ -1,0 +1,38 @@
+[
+  {
+    "model": "SVM (RBF)",
+    "feature_representation": "64x64x3 flattened + StandardScaler",
+    "train_accuracy": 0.8834,
+    "val_accuracy": 0.6755,
+    "test_accuracy": 0.5798,
+    "test_precision": 0.5979,
+    "test_recall": 0.5918,
+    "test_f1_score": 0.5949,
+    "training_duration_seconds": 2.81,
+    "avg_inference_ms_per_image": 7.823
+  },
+  {
+    "model": "KNN (k=5)",
+    "feature_representation": "64x64x3 flattened + StandardScaler",
+    "train_accuracy": 0.7166,
+    "val_accuracy": 0.6543,
+    "test_accuracy": 0.5479,
+    "test_precision": 0.5461,
+    "test_recall": 0.7857,
+    "test_f1_score": 0.6444,
+    "training_duration_seconds": 0.07,
+    "avg_inference_ms_per_image": 0.534
+  },
+  {
+    "model": "Logistic Regression",
+    "feature_representation": "64x64x3 flattened + StandardScaler",
+    "train_accuracy": 1.0,
+    "val_accuracy": 0.5585,
+    "test_accuracy": 0.5585,
+    "test_precision": 0.5728,
+    "test_recall": 0.602,
+    "test_f1_score": 0.5871,
+    "training_duration_seconds": 1.12,
+    "avg_inference_ms_per_image": 0.021
+  }
+]

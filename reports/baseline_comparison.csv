@@ -1,4 +1,4 @@
 model,feature_representation,train_accuracy,val_accuracy,test_accuracy,test_precision,test_recall,test_f1_score,training_duration_seconds,avg_inference_ms_per_image
-SVM (RBF),64x64x3 flattened + StandardScaler,0.8834,0.6755,0.5798,0.5979,0.5918,0.5949,2.81,7.823
-KNN (k=5),64x64x3 flattened + StandardScaler,0.7166,0.6543,0.5479,0.5461,0.7857,0.6444,0.07,0.534
-Logistic Regression,64x64x3 flattened + StandardScaler,1.0,0.5585,0.5585,0.5728,0.602,0.5871,1.12,0.021
+SVM (RBF),64x64x3 flattened + StandardScaler,0.9166,0.7181,0.7074,0.7216,0.7143,0.7179,1.26,6.406
+KNN (k=5),64x64x3 flattened + StandardScaler,0.712,0.5691,0.5904,0.5714,0.8571,0.6857,0.06,0.518
+Logistic Regression,64x64x3 flattened + StandardScaler,1.0,0.633,0.633,0.6465,0.6531,0.6497,1.05,0.012
